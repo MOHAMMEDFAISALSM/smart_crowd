@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "Location": {
+      "title": "Location",
+      "description": "A physical location with crowd and parking data",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["PARKING", "METRO", "BUS"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "capacity": { "type": "number" },
+        "crowd": { "type": "number" },
+        "parking": { "type": "number" },
+        "status": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "lat", "lng", "capacity", "crowd", "parking", "lastUpdated"]
+    },
+    "UserFeedback": {
+      "title": "User Feedback",
+      "description": "Feedback from users on crowd prediction accuracy",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "accuracy": { "type": "string", "enum": ["pos", "neg"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["locationId", "userId", "accuracy", "timestamp"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "User reservation for a parking/crowd slot",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string" },
+        "locationName": { "type": "string" },
+        "userId": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "bookedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "completed", "cancelled"] }
+      },
+      "required": ["locationId", "locationName", "userId", "timeSlot", "bookedAt", "status"]
+    },
+    "LiveAlert": {
+      "title": "Live Alert",
+      "description": "User-reported live traffic incident",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["accident", "roadblock", "waterlogging", "heavy_traffic", "construction"] },
+        "description": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "upvotes": { "type": "number" },
+        "downvotes": { "type": "number" },
+        "votedUsers": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["type", "lat", "lng", "userId", "timestamp", "expiresAt", "upvotes", "downvotes"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "City Guardian reputation data",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "points": { "type": "number" },
+        "rank": { "type": "string" },
+        "reportsCount": { "type": "number" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["points", "rank", "reportsCount", "lastActive"]
+    }
+  },
+  "firestore": {
+    "/locations/{locationId}": {
+      "schema": "Location",
+      "description": "Collection of locations with crowd stats"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": "UserFeedback",
+      "description": "Feedback collection"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "User bookings"
+    },
+    "/alerts/{alertId}": {
+      "schema": "LiveAlert",
+      "description": "Live traffic alerts"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User reputation and profile data"
+    },
+    "/test/connection": {
+      "schema": { "type": "object", "properties": {}, "description": "Empty object for connectivity test" },
+      "description": "Connectivity test document"
+    }
+  }
+}

@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-slate-950: #050505;
+  --color-slate-900: #0a0a0a;
+  --color-slate-800: #121212;
+  
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  @keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes marker-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes marker-pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+
+  --animate-scan: scan 3s linear infinite;
+  --animate-marker-bounce: marker-bounce 0.6s cubic-bezier(0.36, 0, 0.66, -0.56) infinite;
+  --animate-marker-pulse: marker-pulse 1.5s ease-out infinite;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-slate-400 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 2px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-white/5 rounded-full hover:bg-white/10;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-[#0a0a0a]/80 backdrop-blur-2xl border border-white/5 shadow-2xl;
+  }
+  
+  .glass-panel-light {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+
+  .tech-card {
+    @apply bg-[#0c0c0c] border border-white/5 rounded-2xl p-6 transition-all duration-300 hover:border-white/10 hover:bg-[#111111] shadow-xl;
+  }
+
+  .tech-button-primary {
+    @apply bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase text-[10px] tracking-[0.15em] py-3 px-6 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.1)] active:scale-95 disabled:opacity-50 disabled:grayscale;
+  }
+
+  .tech-button-secondary {
+    @apply bg-white/5 hover:bg-white/10 text-white font-black uppercase text-[10px] tracking-[0.15em] py-3 px-6 rounded-xl border border-white/5 transition-all active:scale-95;
+  }
+
+  .tech-label {
+    @apply text-[9px] font-black uppercase tracking-[0.2em] text-slate-500;
+  }
+
+  .tech-heading {
+    @apply font-display text-white font-bold tracking-tight;
+  }
+
+  .neon-glow-emerald {
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+  }
+  
+  .neon-glow-red {
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+  }
+
+  .marker-bounce {
+    animation: var(--animate-marker-bounce);
+  }
+
+  .marker-pulse {
+    @apply absolute inset-0 bg-emerald-500/60 rounded-full -z-10;
+    animation: var(--animate-marker-pulse);
+  }
+}
+
+.grayscale-map .leaflet-tile-container {
+  filter: grayscale(1) invert(1) brightness(0.7) contrast(1.2) hue-rotate(180deg);
+}
+
+.leaflet-container {
+  background: #0f172a !important;
+}
+
+/* Smooth zooming and panning */
+.glass {
+  @apply bg-slate-900/50 backdrop-blur-md border border-white/5;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+  transition: transform 0.5s cubic-bezier(0, 0, 0.2, 1) !important;
+}
+
+.leaflet-fade-anim .leaflet-tile {
+  transition: opacity 0.5s linear !important;
+}
+
+.crowd-tooltip-permanent {
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 8px !important;
+  padding: 4px 8px !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6) !important;
+  pointer-events: none !important; /* Fix interaction blocking */
+  z-index: 1000 !important;
+}
+
+.crowd-tooltip-permanent.selected {
+  border: 2px solid #3b82f6 !important;
+  transform: scale(1.1) !important;
+}
+
+.crowd-tooltip-permanent::before {
+  border-top-color: rgba(15, 23, 42, 0.95) !important;
+}
+
+.routing-panel-custom {
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+  padding: 10px !important;
+  font-family: var(--font-sans) !important;
+  width: 250px !important;
+  max-height: 400px !important;
+  overflow-y: auto !important;
+  backdrop-filter: blur(8px) !important;
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.routing-panel-custom h2 {
+  font-size: 11px !important;
+  margin-bottom: 8px !important;
+  color: #3b82f6 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-bottom: 5px !important;
+}
+
+.leaflet-routing-alt {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+.leaflet-routing-alt tr:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.leaflet-routing-instruction-distance {
+  color: #64748b !important;
+}
+
+.leaflet-routing-icon {
+  filter: invert(1) brightness(2) !important;
+}
+
+.traffic-bottleneck-label {
+  background: #ef4444 !important;
+  color: white !important;
+  border: none !important;
+  font-size: 8px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6) !important;
+}
+
+.traffic-bottleneck-label::before {
+  display: none !important;
+}

@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    function isValidLocation(data) {
+      return data.keys().hasAll(['name', 'type', 'lat', 'lng', 'capacity', 'crowd', 'parking', 'lastUpdated']) &&
+             data.keys().size() >= 8 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.type in ['PARKING', 'METRO', 'BUS'] &&
+             data.lat is number && data.lng is number &&
+             data.capacity is number && data.crowd is number &&
+             data.parking is number && data.lastUpdated is timestamp &&
+             (!('status' in data) || data.status is string);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['locationId', 'userId', 'accuracy', 'timestamp']) &&
+             data.keys().size() == 4 &&
+             data.locationId is string &&
+             data.userId == request.auth.uid &&
+             data.accuracy in ['pos', 'neg'] &&
+             data.timestamp == request.time;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['locationId', 'locationName', 'userId', 'timeSlot', 'bookedAt', 'status']) &&
+             data.keys().size() == 6 &&
+             data.userId == request.auth.uid &&
+             data.status in ['active', 'completed', 'cancelled'] &&
+             data.bookedAt == request.time;
+    }
+
+    function isValidAlert(data) {
+      return data.keys().hasAll(['type', 'lat', 'lng', 'userId', 'timestamp', 'expiresAt', 'upvotes', 'downvotes', 'description', 'userEmail', 'votedUsers']) &&
+             data.keys().size() == 11 &&
+             data.userId == request.auth.uid &&
+             data.type in ['accident', 'roadblock', 'waterlogging', 'heavy_traffic', 'construction'] &&
+             data.lat is number && data.lng is number &&
+             data.timestamp == request.time &&
+             data.upvotes is number && data.downvotes is number &&
+             data.votedUsers is list;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'points', 'rank', 'reportsCount', 'lastActive']) &&
+             data.keys().size() >= 5 &&
+             data.email is string &&
+             data.points is number &&
+             data.rank is string &&
+             data.reportsCount is number &&
+             data.lastActive == request.time;
+    }
+
+    // Connectivity test path
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidUser(request.resource.data);
+    }
+
+    // Locations: Anyone can read, users can update (Simulating community reporting)
+    match /locations/{locationId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidLocation(request.resource.data);
+    }
+
+    // Feedback: Signed in users can create their own feedback
+    match /feedback/{feedbackId} {
+      allow create: if isSignedIn() && isValidFeedback(request.resource.data);
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Bookings: Signed in users can manage their own bookings
+    match /bookings/{bookingId} {
+      allow create: if isSignedIn() && isValidBooking(request.resource.data);
+      allow read, update: if isSignedIn() && (resource.data.userId == request.auth.uid || request.resource.data.userId == request.auth.uid);
+    }
+
+    // Alerts: Anyone can read, users can create and vote
+    match /alerts/{alertId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidAlert(request.resource.data);
+      allow update: if isSignedIn() && 
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes', 'downvotes', 'votedUsers']) &&
+                    request.auth.uid in request.resource.data.votedUsers &&
+                    !(request.auth.uid in resource.data.votedUsers);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

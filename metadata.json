@@ -1,0 +1,8 @@
+{
+  "name": "Smart Chennai Travel & Parking Assistant",
+  "description": "Real-time parking and crowd monitoring for Chennai featuring smart recommendations and booking.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}
